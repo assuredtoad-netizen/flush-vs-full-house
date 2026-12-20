@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>同花打得過full house嗎</title>
+<link rel="stylesheet" href="style.css">
+
+<div id="heat" aria-hidden="true"></div>
+<dialog id="tableDemo" aria-label="決戰桌面預覽"><iframe title="孤注一擲決戰桌面"></iframe><button onclick="$('tableDemo').close()">回圖鑑 ×</button></dialog>
+
+<dialog id="powerAsk" aria-label="乾坤大挪移"><div class="mark">♠ ⇄ ♣</div><h2>乾坤大挪移</h2><div id="powerCards" class="cards"></div><p id="powerMsg"></p><div class="row"><button id="noPower" onclick="$('powerAsk').close()">取消</button><button id="yesPower" class="primary" onclick="usePower()">消耗 100 點重洗</button></div></dialog>
+<main><header><strong><span class="gold">♠</span> 同花打得過full house嗎</strong><small>HEADS UP</small><button class="push gold" onclick="$('gallery').showModal()">特效圖鑑</button><button onclick="logs()">牌局紀錄</button><button onclick="settings.showModal()">新對局</button></header>
+<div class="bar"><span id="round"></span><span id="stage" class="gold"></span><span>盲注　50 / 100</span></div>
+<div class="arena" id="arena"><div class="felt"></div>
+<div class="seat" id="bot"></div><div class="center"><div id="pot"></div><div class="cards" id="board"></div></div>
+<div class="side">預估勝率<b id="rate" class="gold"></b></div><div class="side right">你的牌型<b id="kind"></b></div>
+<div class="seat" id="me"></div></div>
+<section class="panel"><div id="powerBar"><button id="powerBtn" onclick="askPower()">⇄ 乾坤大挪移 · 100 點</button><div><span id="powerText"></span><progress id="charge" max="100" aria-label="技能充能"></progress></div><small id="powerHint"></small></div><div id="battle"><strong>孤注一擲　ALL IN</strong><span id="taunt"></span></div><div id="play"><div class="row"><span id="status" aria-live="polite"></span><div id="sizing" class="row"><label for="amount">加注到</label><input type="range" id="slider" aria-label="加注總額"><input type="number" id="amount"></div></div>
+<footer><button id="fold">棄牌</button><button id="call"></button><button class="primary" id="raise">加注</button><button class="danger" id="all">全下</button></footer></div>
+<div id="result" hidden aria-live="polite"></div></section></main>
+
+<dialog id="settings" aria-labelledby="welcome">
+<div class="kicker">♠ 同花打得過full house嗎</div><h2 id="welcome">選擇對局長度</h2>
+每人 5,000 籌碼，盲注 50 / 100。<br>任一方籌碼用完即提前結束。
+<label>遊戲局數<select id="count" autofocus></select></label>
+<div style="margin:8px 0;color:#ffda92"><input type="checkbox" id="winOn" checked> <label for="winOn" style="display:inline;margin:0 20px 0 0;padding:0;background:none;cursor:pointer">勝利音效</label><input type="checkbox" id="soundOn" checked aria-label="落敗音效"> <label for="soundOn" style="display:inline;margin:0;padding:0;background:none;cursor:pointer">落敗音效</label></div><section class="rules" aria-label="特殊規則簡介">
+<h3>特殊規則</h3><p class="skillRule"><strong>乾坤大挪移</strong>　每局翻牌後<br>輪到你時，可花 100 點重洗雙方手牌。每淨輸 5 籌碼得 1 點，跨局累積。1～5 局限用一次，6～10 局兩次。只玩 1 局送 100 點。</p><h3>最後一局限定</h3>
+<p><strong>這是我最後的波紋了</strong>　發牌前<br>如果全下翻倍仍無法領先，可先答 5 題。每答對一題加 <em>700</em> 籌碼，最多加 <em>3,500</em>。</p>
+<p><strong>孤注一擲</strong>　拿到手牌後<br>若你的籌碼不超過電腦的一半，可在雙方行動前換掉 1 張手牌。<em>換牌後立即全下。</em></p>
+<small>兩項資格都在末局答題、扣盲注前判定，可以一起使用。</small>
+</section>
+<p class="muted" id="resetNote" hidden>開始新對局會重設目前進度。</p>
+<div class="row"><button id="backTable" hidden onclick="$('settings').close()">取消</button><button id="begin" class="primary" onclick="start()">開始對局 →</button></div></dialog>
+<dialog id="finale" aria-label="末局挑戰與對局總結"></dialog>
+
+<dialog id="logbox"><h2>牌局紀錄</h2><div id="history"></div><p><button onclick="logbox.close()">回到牌桌</button></p></dialog>
+
+<dialog id="gallery"><div class="row"><h2>特效圖鑑</h2><button onclick="$('gallery').close()">回牌桌 ×</button></div>
+<button class="lastbtn" onclick="offerLast(true)">♠　孤注一擲　／　試玩換牌</button><button class="primary" style="width:100%;margin-top:8px" onclick="quizOffer(true)">這是我最後的波紋了　／　試玩末局加碼</button><button class="wide" style="width:100%;margin-top:8px" onclick="askPower(true)">⇄　試玩乾坤大挪移</button><h3>01　翻牌首次展示，之後牌型改變時播放</h3><div id="showHands" class="tiles"></div>
+<h3>02　全下・隨機演出</h3><div id="showAll" class="tiles"></div>
+<p class="row"><label><input id="enabled" type="checkbox" checked> 對局動畫</label><button class="primary" onclick="preview(1+Math.floor(Math.random()*17))">隨機展示</button></p>
+<small>預覽不影響牌局。點一下畫面或按 Esc 即可跳過。</small></dialog>
+
+<dialog id="fx" aria-label="動畫，點擊跳過" onclick="stopFx()"><canvas id="paint"></canvas><div style="position:absolute;inset:0;background:radial-gradient(ellipse,#020513d9 6%,#02051380 43%,transparent 76%)"></div><div id="scene"></div><div id="skip">點擊跳過　/　ESC</div></dialog>
+
+
+
+<dialog id="last" aria-labelledby="lastTitle">
+<small id="lastInfo"></small><h2 id="lastTitle">孤注一擲</h2>
+<p id="balance"></p>選一張要換掉的手牌。<br>換完立刻全下，電腦可以跟注或棄牌。
+<div id="choices"></div><small>只限現在，放棄後本局不能再使用。</small>
+<button id="commit" disabled class="lastbtn" onclick="commitLast()">先選一張牌</button>
+<button id="decline" onclick="passLast()">放棄換牌，照常打</button></dialog>
+<dialog id="storm" aria-label="孤注一擲，點擊跳過" onclick="endStorm()"><div class="slash"></div><div id="hero"></div><small>點一下跳過　／　ESC</small></dialog>
+<script src="media.js"></script><script src="game.js"></script></html>
+
+
+
+
+
+
+
